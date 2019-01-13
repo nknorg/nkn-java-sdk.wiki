@@ -1,0 +1,1 @@
+**Beware:** Both [NKN](https://github.com/nknorg/nkn/) nodes and this client are still work in progress and anything can change or stop working at any time.
