@@ -1,4 +1,4 @@
-## [WIKI Home](Home.md) -> Installation guide
+## [WIKI Home](Home) -> Installation guide
 
 ### How to build?
 
