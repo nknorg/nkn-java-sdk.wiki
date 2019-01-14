@@ -1,10 +1,10 @@
-# NKN Client for JVM
+# NKN SDK for JVM
 
 ## What is it?
 
-Java implementation of [NKN](https://github.com/nknorg/nkn/) client.
+Java implementation of [NKN](https://github.com/nknorg/nkn/) sdk.
 
-Client comes with features to send and receive text, binary and multicast messages as well as interface with wallet and general block explorer.
+SDK comes with features to send and receive text, binary and multicast messages as well as interface with wallet and general block explorer.
 
 
  *  [[Installation|Installation]]
