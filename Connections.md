@@ -4,24 +4,24 @@ For any interaction with NKN, client has to connect to a node and depending on a
 
 If you want to tell client to use different than default bootstrap node (for example you run your own local node or you just want to use different one(s) for load balancing or performance reasons) or adjust other network parameters like timeouts or reply count, you can do it by interacting with `ConnectionProvider`
 
-*Setting new bootstrap nodes:*
+**Setting new bootstrap nodes:**
 ``` java
 ConnectionProvider.setBootstrapNodes(new InetSocketAddres[] { new InetSocketAddress("localhost", 30003) });
 ```
 
-*Max retry count:*
+**Max retry count:**
 ``` java
 ConnectionProvider.maxRetries(5); // Default is 3
 int currentMaxRetryCount = ConnectionProvider.maxRetries();
 ```
 
-*Node action timeout (rpc):*
+**Node action timeout (rpc):**
 ``` java
 ConnectionProvider.rpcCallTimeoutMS(15000); // Default is 5000 ms
 int currentRpcCallTimeoutMS = ConnectionProvider.rpcCallTimeoutMS();
 ```
 
-*Timeout between message sent and message reply/ack received:*
+**Timeout between message sent and message reply/ack received:**
 ``` java
 ConnectionProvider.messageAckTimeoutMS(15000); // Default is 5000 ms
 int currentMessageAckTimeoutMS = ConnectionProvider.messageAckTimeoutMS();
