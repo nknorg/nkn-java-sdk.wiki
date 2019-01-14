@@ -9,6 +9,6 @@ SDK comes with features to send and receive text, binary and multicast messages 
 
  *  [[Installation|Installation]]
  *  [[Messages client API|Messages]]
- *  [[Wallet client API|Wallet]]
+ *  [[Wallet API|Wallet]]
  *  [[Explorer API|Explorer]]
  *  [[Connection management|Connections]]
