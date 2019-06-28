@@ -1,15 +1,15 @@
 ## [WIKI Home](Home) -> Message API docs
 
 
-You will need instance of `NKNClient`
+You will need an instance of `NKNClient`
 
 ``` java
 NKNClient client = new NKNClient(new Identity("Name", Wallet.createNew()));
 ```
 
-As you can see, client requires `Identity` which is built from a friendly name, whatever you like (it may be null), and instance of `Wallet` which you plan to use for this particular instance. Lets just generate new one.
+As you can see, the client requires `Identity` which is built from a friendly name, whatever you like (it may be null) and instance of `Wallet` which you plan to use for this particular instance. Let's just generate a new one.
 
-Let's set it up for receiving messages first. Simply register callback which will get called when it receives message
+Let's set it up for receiving messages first. Simply register a callback which will get called when it receives a message
 
 ``` java
 client.onNewMessage(receivedMessage -> {
@@ -23,15 +23,26 @@ client.onNewMessage(receivedMessage -> {
 });
 ```
 
-There is also another type of message - `ACK` with corresponding `isAck` property. This message does not have any data, only information about sender and is used to inform a sender of message that receiving party received the message successfully
+There is also another type of message - `ACK` with corresponding `isAck` property. This message does not have any data, only information about the sender and is used to inform a sender of the message that the receiving party received the message successfully
 
-Since we are talking about automatic ACKs, there might be situation when this behavior is not desirable. You can disable it (and re-enable it later, if you want to) at any time of client runtime using this call
+Since we are talking about automatic ACKs, there might be a situation when this behavior is not desirable. You can disable it (and re-enable it later, if you want to) at any time of client runtime using this call.
 
 ``` java
 client.setNoAutomaticACKs(true);
 ```
 
-We are ready to receive messages, let's start the client!
+And we can also control encryption level using
+
+```
+client.setEncryptionLevel(NKNClient.EncryptionLevel.DO_NOT_ENCRYPT); // Default is ENCRYPT_ONLY_UNICAST
+```
+Possible values of this enum are: `DO_NOT_ENCRYPT`, `ENCRYPT_ONLY_UNICAST` and `ENCRYPT_UNICAST_AND_MULTICAST`
+
+*Note: Multicast encryption is not implemented yet. If you set encryption to `ENCRYPT_UNICAST_AND_MULTICAST` and attempt to send a multicast message, an exception will be thrown*
+
+We are ready to receive messages. Let's start the client!
+
+Both `client.setNoAutomaticACKs` and `client.setEncryptionLevel` can be used even when client is running, to have different behaviour at different times.
 
 ``` java
 client.start();
@@ -52,9 +63,9 @@ promise.whenComplete((response, error) -> {
 });
 ```
 
-The full identifier is identifier of receiving side. It is in format `name.publickey`. In this case, we are sending a message to ourselves. Promise gets called when ACK (or response) is received or on timeout (or other error). When the field noAutomaticACKs is set, it gets called when message was sent (or error). In that case, value of `response` will be null
+The full identifier is the identifier of the receiving side. It is in format `name.publickey`. In this case, we are sending a message to ourselves. Promise gets called when ACK (or response) is received or on timeout (or other error). When the field noAutomaticACKs is set, it gets called when the message was sent (or error). In that case, the value of `response` will be null
 
-We are talking about replies, but how to send one? Well, instead of registering `onNewMessage` listener we register `onNewMessageWithReply` listener and whatever we return will be used as reply message
+We are talking about replies, but how to send one? Well, instead of registering `onNewMessage` listener we register `onNewMessageWithReply` listener and whatever we return will be used as a reply message
 
 
 ``` java
@@ -70,9 +81,9 @@ client.onNewMessageWithReply(receivedMessage -> {
 });
 ```
 
-Whatever this listener returns will be used as reply. If it returns `String`, the TextMessage will be sent, if it returns `byte[]` or `ByteString` BinarayMessage will be sent. If it returns null, simple ACK message without any content will be sent.
+Whatever this listener returns will be used as a reply. If it returns `String`, the TextMessage will be sent, if it returns `byte[]` or `ByteString` BinarayMessage will be sent. If it returns null, simple ACK message without any content will be sent.
 
-What if we want to send same message to multiple recipients at the same time? We have multicast messages for that.
+What if we want to send the same message to multiple recipients at the same time? We have multicast messages for that.
 
 ``` java
 List<CompletableFuture<NKNClient.ReceivedMessage>> promises = clientSender.sendTextMessageMulticastAsync(new String[] {
@@ -93,9 +104,9 @@ promises.forEach(p -> p.whenComplete((response, error) -> {
 
 ```
 
-We provide list of target addresses and get a list of promises, one for each address. And they get called when client receives replies from those specific targets. Exactly the same way as unicast messages.
+We provide a list of target addresses and get a list of promises, one for each address. And they get called when the client receives replies from those specific targets — exactly the same way as unicast messages.
 
-After we are done, its time to call
+After we are done, its time to call:
 
 ``` java
 client.close();
@@ -105,7 +116,6 @@ client.close();
 
 *NOTE 1:* This example uses only text messages. Binary messages work the exact same way, but use methods `sendBinaryMessageAsync` and `sendBinaryMessageMulticastAsync`
 
-*NOTE 2:* Method `send<Text/Binary>Message[Multicast]Async` is overloaded with field `ByteString replyTo`. If you pass `msgId` of received message to this field, message will be sent out as reply to that message. If you pass `null` to this field (or use overloaded method without this field) it will be sent out as new message.
-
+*NOTE 2:* Method `send<Text/Binary>Message[Multicast]Async` is overloaded with field `ByteString replyTo`. If you pass `msgId` of the received message to this field, a new message will be sent out a reply to that message. If you pass `null` to this field (or use the overloaded method without this field), it will be sent out as a new message.
 
 
