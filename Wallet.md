@@ -67,9 +67,10 @@ NKNExplorer.isAddressValid(address); // Doesn't require internet connection
 NKNExplorer.resolveNamedAddress(name);
 NKNExplorer.getSubscribers(topic, bucket);
 ```
+(See more in  [[Explorer API|Explorer]])
 
 and some are for your convenience accessible directly from the wallet:
 
 ```java
-wallet.queryBalance();
+BigDecimal balance = wallet.queryBalance();
 ```
