@@ -33,7 +33,7 @@ client.setNoAutomaticACKs(true);
 
 And we can also control encryption level using
 
-```
+``` java
 client.setEncryptionLevel(NKNClient.EncryptionLevel.DO_NOT_ENCRYPT); // Default is ENCRYPT_ONLY_UNICAST
 ```
 Possible values of this enum are: `DO_NOT_ENCRYPT`, `ENCRYPT_ONLY_UNICAST` and `ENCRYPT_UNICAST_AND_MULTICAST`
