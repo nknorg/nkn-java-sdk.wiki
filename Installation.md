@@ -4,9 +4,16 @@
 
 * Install java8 or bigger
 * Clone repository to a local folder
-* Type `./wemi run`
+* Type `./wemi <ExampleName>/run`
 
 Simple as that.
 
-For more information about `wemi` build system, visit github page: [Darkyenus/WEMI](https://github.com/Darkyenus/wemi) 
+Substitute `<ExampleName>` for any of the prepared examples:
+ * `SimpleExample` Contains simple unicast message send and receive, response; with an option to opt-out of the end2end encryption scheme.
+ * `DropBenchmarkExample` Leftover test of message drops, from ancient times when sending messages was a lot less reliable
+ * `MulticastExample` Broadcast messages to multiple clients at the same time, including ACK/Response handling
+ * `WalletExample` Demonstration of generating, saving and loading a wallet. Including explorer queries for balance and wallet transaction to register a name or transfer assets to a different wallet
+ * `PubSubExample` Sub transactions, pub message broadcast and receiving.
+
+For more information about `wemi` build system, visit GitHub page: [Darkyenus/WEMI](https://github.com/Darkyenus/wemi) 
 
