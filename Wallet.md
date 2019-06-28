@@ -1,6 +1,6 @@
 ## [WIKI Home](Home) -> Wallet API
 
-Wallet is collection of private and public key, which are required to do any operation on your behalf. 
+A wallet is a collection of private and public key, which are required to do any operation on your behalf. 
 
 ### Wallet manipulation
 
@@ -16,14 +16,13 @@ And save it, so we can access it in the future
 w.save(new File("wallet.dat"), "pwd");
 ```
 
-Great, we have a wallet now. Lets get its address so other people can send us assets or messages:
+Great, we have a wallet now. Let's get its address so other people can send us assets:
 
 ``` java
-String address = w.getAddressAsString(); // Used for sending assets
-String pubKey = w.getPublicKeyAsHexString(); // Used for sending messages
+String address = w.getAddress(); // Used for sending assets
 ```
 
-There are two more different ways to get instance of `Wallet`
+There are two more different ways to get an instance of `Wallet`
 
 From private key:
 ``` java
@@ -36,39 +35,41 @@ Load from file:
 Wallet w = Wallet.load(new File("wallet.dat"), "pwd");
 ```
 
-Both methods `save` and `load` are overloaded with saving/loading to/from Input/Output Stream, so you can load your wallet from network or whatever, instead of file. Or have your save file with other stuff contain wallet as part of it.
+Both methods `save` and `load` are overloaded with saving/loading to/from Input/Output Stream, so you can load your wallet from a network or whatever, instead of a file. Or have your own save file with other stuff contain wallet as part of it.
 
 
 ### Transactions
 
-We can use wallet to query current balance of given asset (default is `tNKN`)
+To submit a transaction, you need an instance on NKNTransaction. This can be obtained by
 ``` java
-BigDecimal balance = w.queryBalance();
-BigDecimal balance = w.queryBalance(Assets.T_NKN);
+NKNTransaction tx = wallet.tx();
 ```
 
-And if we have enough of balance, we can transfer some (or all) of it to different wallet address:
-
+and on this `tx` you can submit any of the pre-implemented transactions:
 ``` java
-String txID = w.transferTo(toWallet.getAddressAsString(), new BigDecimal(5)); // We probably wont have control of toWallet in real life
+String txId;
+txId = tx.transferTo(to.getAddress(), new BigDecimal(amount));
+txId = tx.registerName(name);
+txId = tx.subscribe(topic, bucket, duration);
 ```
 
-You can only send one transaction per network block. If you wish to send multiple transactions, use multi-transfer:
+or submit your own, using `tx.customTransaction(TransactionT)`
 
-``` java
-String txID = w.transferTo(
-    new AssetTransfer(addressOne, new BigDecimal(1)),
-    new AssetTransfer(addressTwo, new BigDecimal(2)),
-    new AssetTransfer(addressThree, new BigDecimal(3))
-); // Multi transaction
+Every transaction type has multiple methods with different arguments, all of which provide an option to add a fee to any transaction.
+
+### Explorer features
+
+Explorer information that is public is packed in class `NKNExplorer` with following calls
+
+```java
+NKNExplorer.queryBalance(address);
+NKNExplorer.isAddressValid(address); // Doesn't require internet connection
+NKNExplorer.resolveNamedAddress(name);
+NKNExplorer.getSubscribers(topic, bucket);
 ```
 
-If you wish to transfer different asset than `tNKN` pass different asset explicitly
-``` java
-String txID = w.transferTo(Asset.T_NKN, new AssetTransfer(addressThree, new BigDecimal(3)));
-```
+and some are for your convenience accessible directly from the wallet:
 
-You can prepend any of these methods with String containing description of your transaction, like so:
-``` java
-String txID = w.transferTo("Testing", new AssetTransfer(addressOne, new BigDecimal(1)));
+```java
+wallet.queryBalance();
 ```
