@@ -9,10 +9,10 @@ NKNClient client = new NKNClient(new Identity("Name", Wallet.createNew()));
 
 As you can see, the client requires `Identity` which is built from a friendly name, whatever you like (it may be null) and instance of `Wallet` which you plan to use for this particular instance. Let's just generate a new one.
 
-Let's set it up for receiving messages first. Simply register a callback which will get called when it receives a message
+Let's set it up for receiving messages first. Get a SimpleMessagesProtocol instance which represents a way to uses SDK for that protocol and register a callback which will get called when it receives a message
 
 ``` java
-client.onNewMessage(receivedMessage -> {
+client.simpleMessagesProtocol().onNewMessage(receivedMessage -> {
     if (receivedMessage.isText) {
         System.out.println("New text message from " + receivedMessage.from);
         System.out.println(receivedMessage.textData);
@@ -28,7 +28,7 @@ There is also another type of message - `ACK` with corresponding `isAck` propert
 Since we are talking about automatic ACKs, there might be a situation when this behavior is not desirable. You can disable it (and re-enable it later, if you want to) at any time of client runtime using this call.
 
 ``` java
-client.setNoAutomaticACKs(true);
+client.simpleMessagesProtocol().setNoAutomaticACKs(true);
 ```
 
 And we can also control encryption level using
@@ -36,13 +36,17 @@ And we can also control encryption level using
 ``` java
 client.setEncryptionLevel(NKNClient.EncryptionLevel.DO_NOT_ENCRYPT); // Default is ENCRYPT_ONLY_UNICAST
 ```
-Possible values of this enum are: `DO_NOT_ENCRYPT`, `ENCRYPT_ONLY_UNICAST` and `ENCRYPT_UNICAST_AND_MULTICAST`
+Possible values of this enum are: `DO_NOT_ENCRYPT`, `ENCRYPT_ONLY_UNICAST`, `CONVERT_MULTICAST_TO_UNICAST_AND_ENCRYPT` and `ENCRYPT_UNICAST_AND_MULTICAST`
 
 *Note: Multicast encryption is not implemented yet. If you set encryption to `ENCRYPT_UNICAST_AND_MULTICAST` and attempt to send a multicast message, an exception will be thrown*
 
+The counterpart of sending encrypted messages is receiving them. There are multiple strategies that deal with received non-encrypted messages. This behavior is set using `client.setPeerEncryptionRequirement(NKNClient.PeerEncryptionRequirement.ON_NON_ENCRYPTED_MESSAGE___ALLOW_ALL_DROP_NONE)` method call. All enum values are `ON_NON_ENCRYPTED_MESSAGE___ALLOW_NONE_DROP_ALL`, `ON_NON_ENCRYPTED_MESSAGE___ALLOW_ACK_DROP_OTHER` and `ON_NON_ENCRYPTED_MESSAGE___ALLOW_ALL_DROP_NONE` which are pretty self-explanatory.
+
+The `ReceivedMessage` class, an instance of which is returned on new message callback contains field `wasEncrypted`. If your peer encryption requirement policy allows for non-encrypted messages, this is a way to tell whether they were properly encrypted or sent as plaintext.
+
 We are ready to receive messages. Let's start the client!
 
-Both `client.setNoAutomaticACKs` and `client.setEncryptionLevel` can be used even when client is running, to have different behaviour at different times.
+Both `client.simpleMessagesProtocol().setNoAutomaticACKs` and `client.setEncryptionLevel` can be used even when client is running, to have different behaviour at different times.
 
 ``` java
 client.start();
@@ -51,7 +55,7 @@ client.start();
 Time to send some messages.
 
 ``` java
-CompletableFuture<NKNClient.ReceivedMessage> promise = client.sendTextMessageAsync(identity.getFullIdentifier(), "Hello!");
+CompletableFuture<NKNClient.ReceivedMessage> promise = client.simpleMessagesProtocol().sendTextMessageAsync(identity.getFullIdentifier(), "Hello!");
 
 promise.whenComplete((response, error) -> {
     if (error == null) {
@@ -69,7 +73,7 @@ We are talking about replies, but how to send one? Well, instead of registering 
 
 
 ``` java
-client.onNewMessageWithReply(receivedMessage -> {
+client.simpleMessagesProtocol().onNewMessageWithReply(receivedMessage -> {
     if (receivedMessage.isText) {
         System.out.println("New text message from " + receivedMessage.from);
         System.out.println(receivedMessage.textData);
@@ -86,7 +90,7 @@ Whatever this listener returns will be used as a reply. If it returns `String`, 
 What if we want to send the same message to multiple recipients at the same time? We have multicast messages for that.
 
 ``` java
-List<CompletableFuture<NKNClient.ReceivedMessage>> promises = clientSender.sendTextMessageMulticastAsync(new String[] {
+List<CompletableFuture<NKNClient.ReceivedMessage>> promises = clientSender.simpleMessagesProtocol().sendTextMessageMulticastAsync(new String[] {
         identityA.getFullIdentifier(),
         identityB.getFullIdentifier(),
         identityC.getFullIdentifier()
