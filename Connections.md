@@ -6,7 +6,7 @@ If you want to tell client to use different than default bootstrap node (for exa
 
 **Setting new bootstrap nodes:**
 ``` java
-ConnectionProvider.setBootstrapNodes(new InetSocketAddres[] { new InetSocketAddress("localhost", 30003) });
+ConnectionProvider.setBootstrapNodes(new String[] { new String("localhost:30003") });
 ```
 
 **Max retry count:**
@@ -25,6 +25,12 @@ int currentRpcCallTimeoutMS = ConnectionProvider.rpcCallTimeoutMS();
 ``` java
 ConnectionProvider.messageAckTimeoutMS(15000); // Default is 5000 ms
 int currentMessageAckTimeoutMS = ConnectionProvider.messageAckTimeoutMS();
+```
+
+**Timout between last message received message or ack in session mode, from any mutliclient:**
+``` java
+ConnectionProvider.sessionTimeoutMS(15000); // Default is 10000 ms
+int sessionTimeoutMS = ConnectionProvider.sessionTimeoutMS();
 ```
 
 All actions in this class are thread safe
