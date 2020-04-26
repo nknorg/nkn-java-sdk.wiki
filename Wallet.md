@@ -13,7 +13,7 @@ Wallet w = Wallet.createNew();
 And save it, so we can access it in the future
 
 ``` java
-w.save(new File("wallet.dat"), "pwd");
+w.save(new File("wallet.json"), "pwd");
 ```
 
 Great, we have a wallet now. Let's get its address so other people can send us assets:
@@ -32,7 +32,7 @@ Wallet w2 = Wallet.createFromPrivateKey(privKeyHexString);
 
 Load from file:
 ``` java
-Wallet w = Wallet.load(new File("wallet.dat"), "pwd");
+Wallet w = Wallet.load(new File("wallet.json"), "pwd");
 ```
 
 Both methods `save` and `load` are overloaded with saving/loading to/from Input/Output Stream, so you can load your wallet from a network or whatever, instead of a file. Or have your own save file with other stuff contain wallet as part of it.
