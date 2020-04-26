@@ -3,7 +3,7 @@
 ### Query balance of an arbitrary wallet
 
 ``` java
-BigDecimal balance = NKNExplorer.queryBalance("NKNTknBaGnWXK7UB1KgnhaXrpJJc4qbCvwqs");
+BigDecimal balance = NKNExplorer.Wallet.queryBalance("NKNTknBaGnWXK7UB1KgnhaXrpJJc4qbCvwqs");
 ```
 
 ### Check validity of NKN address
@@ -20,7 +20,7 @@ System.out.println("Address " + address + " is " + (NKNExplorer.isAddressValid(a
 Get the NKN address from a friendly name, registered using name service
 
 ``` java
-String address = NKNExplorer.resolveNaedAddress("somename");
+String address = NKNExplorer.Wallet.resolveNamedAddress("somename");
 ```
 
 ### Get subscribers
@@ -28,9 +28,9 @@ String address = NKNExplorer.resolveNaedAddress("somename");
 Get a list of subscribers to a given topic (and bucket)
 
 ``` java
-final NKNExplorer.Subscriber[] subscribers = NKNExplorer.getSubscribers(topic, bucket);
+final NKNExplorer.Subscription.Subscriber[] subscribers = NKNExplorer.Subscription.getSubscribers(topic, bucket);
 System.out.println("Subscribers of '" + topic + "':");
-for (NKNExplorer.Subscriber s : subscribers) {
+for (NKNExplorer.Subscription.Subscriber s : subscribers) {
     System.out.println("  " + s.fullClientIdentifier + (s.meta.isEmpty() ? "" : ": " + s.meta));
 }
 System.out.println("Total: " + subscribers.length + " subs");
